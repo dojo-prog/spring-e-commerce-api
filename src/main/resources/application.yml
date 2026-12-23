@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: e-commerce-api
+
+  config:
+    import: optional:file:.env[.properties]
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/spring_e_commerce_dev
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+    show-sql: true
+
+    hibernate:
+      ddl-auto: validate
+
+    properties:
+      hibernate:
+        "[format_sql]": true
+
+security:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-expiration: 900000
+    refresh-expiration: 259200000
+
+logging:
+  level:
+    root: INFO
+
+    "[com.doj0]": DEBUG
+
+    "[org.springframework.web]": INFO
+
+    "[org.springframework.security]": INFO
+
+    "[org.hibernate.SQL]": DEBUG
+
+    "[org.hibernate.orm.jdbc.bind]": TRACE
