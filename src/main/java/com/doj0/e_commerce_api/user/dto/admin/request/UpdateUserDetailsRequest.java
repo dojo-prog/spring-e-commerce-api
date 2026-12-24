@@ -2,7 +2,11 @@ package com.doj0.e_commerce_api.user.dto.admin.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
 public class UpdateUserDetailsRequest {
 
     @NotBlank(message = "First name is required")
