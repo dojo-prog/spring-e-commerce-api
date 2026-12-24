@@ -1,0 +1,12 @@
+package com.doj0.e_commerce_api.refresh_token.repository;
+
+import java.util.UUID;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.doj0.e_commerce_api.refresh_token.entity.RefreshToken;
+
+public interface RefreshTokenRepository 
+    extends JpaRepository<RefreshToken, UUID> {
+
+}
