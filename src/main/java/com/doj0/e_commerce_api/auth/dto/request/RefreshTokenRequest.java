@@ -1,4 +1,4 @@
-package com.doj0.e_commerce_api.refresh_token.dto.request;
+package com.doj0.e_commerce_api.auth.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
