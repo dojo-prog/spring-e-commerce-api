@@ -3,6 +3,11 @@ package com.doj0.e_commerce_api.user.service;
 import java.util.Locale;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -14,9 +19,12 @@ import com.doj0.e_commerce_api.user.dto.admin.request.CreateUserRequest;
 import com.doj0.e_commerce_api.user.dto.admin.request.UpdateUserCredentialsRequest;
 import com.doj0.e_commerce_api.user.dto.admin.request.UpdateUserDetailsRequest;
 import com.doj0.e_commerce_api.user.dto.admin.request.UpdateUserRoleRequest;
+import com.doj0.e_commerce_api.user.dto.admin.request.UserSearchRequest;
 import com.doj0.e_commerce_api.user.entity.User;
+import com.doj0.e_commerce_api.user.enums.Role;
 import com.doj0.e_commerce_api.user.mapper.UserMapper;
 import com.doj0.e_commerce_api.user.repository.UserRepository;
+import com.doj0.e_commerce_api.user.specification.UserSpecification;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +38,81 @@ public class AdminUserService {
 
     private final UserMapper userMapper;
 
+    public Page<User> getUsers(
+        UserSearchRequest req
+    ) {
+        Specification<User> spec =
+            (root, query, cb) -> cb.notEqual(root.get("role"), Role.CUSTOMER);
+
+        if (req.getKeyword() != null) {
+            spec = spec.and(
+                UserSpecification.hasKeyword(req.getKeyword())
+            );
+        }
+
+        if (req.getRole() != null && 
+            req.getRole() != Role.CUSTOMER    
+        ) {
+            spec = spec.and(
+                UserSpecification.hasRole(req.getRole())
+            );
+        }
+
+        if (req.getEnabled() != null) {
+            spec = spec.and(
+                UserSpecification.enabled(req.getEnabled())
+            );
+        }
+
+        Pageable pageable = PageRequest.of(
+            req.getPage(), 
+            req.getSize(),
+            Sort.by(
+                req.getDirection(),
+                req.getSortFields().getField()
+            )
+        );
+
+        return userRepository.findAll(spec, pageable);
+    }
+
+    public Page<User> getCustomers(
+        UserSearchRequest req
+    ) {
+        Specification<User> spec =
+            (root, query, cb) -> cb.equal(root.get("role"), Role.CUSTOMER);
+
+        if (req.getKeyword() != null) {
+            spec = spec.and(
+                UserSpecification.hasKeyword(req.getKeyword())
+            );
+        }
+
+        if (req.getEnabled() != null) {
+            spec = spec.and(
+                UserSpecification.enabled(req.getEnabled())
+            );
+        }
+
+        Pageable pageable = PageRequest.of(
+            req.getPage(), 
+            req.getSize(),
+            Sort.by(
+                req.getDirection(),
+                req.getSortFields().getField()
+            )
+        );
+
+        return userRepository.findAll(spec, pageable);
+    }
+
+    public User getUserById(UUID id) {
+        return userRepository.findById(id)
+            .orElseThrow(() -> 
+                new UserNotFoundException("User not found")
+            );
+    }
+    
     @Transactional
     public User createUser(CreateUserRequest req) {
 
