@@ -27,5 +27,15 @@ public interface CategoryRepository
         @Param("id") UUID id
     );
 
+    @Query("""
+        SELECT c
+        FROM Category c
+        WHERE c.id = :id
+            AND c.active = true
+    """)
+    Optional<Category> findByIdAndIsActive(
+        @Param("id") UUID id
+    );
+
     boolean existsByNameIgnoreCase(String name); 
 }
