@@ -4,7 +4,7 @@ import org.springframework.stereotype.Component;
 
 import com.doj0.e_commerce_api.cart.entity.Cart;
 import com.doj0.e_commerce_api.cart.mapper.CartMapper;
-import com.doj0.e_commerce_api.cart_item.dto.request.CreateCartItemRequest;
+import com.doj0.e_commerce_api.cart_item.dto.request.AddToCartRequest;
 import com.doj0.e_commerce_api.cart_item.dto.request.UpdateCartItemRequest;
 import com.doj0.e_commerce_api.cart_item.dto.response.CartItemResponse;
 import com.doj0.e_commerce_api.cart_item.entity.CartItem;
@@ -23,7 +23,7 @@ public class CartItemMapper {
     }
 
     public CartItem toEntity(
-        CreateCartItemRequest dto,
+        AddToCartRequest dto,
         Cart cart,
         Product product
     ) {
