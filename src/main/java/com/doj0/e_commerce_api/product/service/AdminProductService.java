@@ -16,6 +16,8 @@ import com.doj0.e_commerce_api.common.exception.custom.category.CategoryNotFound
 import com.doj0.e_commerce_api.common.exception.custom.product.ProductAlreadyExistsException;
 import com.doj0.e_commerce_api.common.exception.custom.product.ProductNotFoundException;
 import com.doj0.e_commerce_api.common.exception.custom.product.SkuAlreadyExistsException;
+import com.doj0.e_commerce_api.inventory.entity.Inventory;
+import com.doj0.e_commerce_api.inventory.repository.InventoryRepository;
 import com.doj0.e_commerce_api.product.dto.request.CreateProductRequest;
 import com.doj0.e_commerce_api.product.dto.request.ProductSearchRequest;
 import com.doj0.e_commerce_api.product.dto.request.UpdateProductRequest;
@@ -33,6 +35,7 @@ public class AdminProductService {
 
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final InventoryRepository inventoryRepository;
 
     private final ProductMapper productMapper;
 
@@ -117,7 +120,17 @@ public class AdminProductService {
 
         Product product = productMapper.toEntity(req, category);
 
-        return productRepository.save(product);
+        Product savedProduct = productRepository.save(product);
+        
+        Inventory inventory = new Inventory();
+
+        inventory.setProduct(savedProduct);
+        inventory.setQuantityOnHand(0);
+        inventory.setReservedQuantity(0);
+
+        inventoryRepository.save(inventory);
+
+        return savedProduct;
     }
 
     @Transactional
