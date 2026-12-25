@@ -15,6 +15,8 @@ import com.doj0.e_commerce_api.auth.dto.request.RefreshTokenRequest;
 import com.doj0.e_commerce_api.auth.dto.request.RegisterRequest;
 import com.doj0.e_commerce_api.auth.dto.response.AuthResponse;
 import com.doj0.e_commerce_api.auth.dto.response.TokenResponse;
+import com.doj0.e_commerce_api.cart.entity.Cart;
+import com.doj0.e_commerce_api.cart.repository.CartRepository;
 import com.doj0.e_commerce_api.common.exception.custom.user.EmailAlreadyExistsException;
 import com.doj0.e_commerce_api.security.model.CustomUserDetails;
 import com.doj0.e_commerce_api.security.service.JwtService;
@@ -29,6 +31,8 @@ import lombok.RequiredArgsConstructor;
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final CartRepository cartRepository;
+
     private final AuthenticationManager authenticationManager;
     private final UserDetailsService userDetailsService;
     private final JwtService jwtService;
@@ -62,8 +66,13 @@ public class AuthService {
         user.setPassword(passwordEncoder.encode(req.getPassword()));
         user.setFirstName(req.getFirstName());
         user.setLastName(req.getLastName());
-
+        
         User saved = userRepository.save(user);
+
+        Cart cart = new Cart();
+        cart.setUser(saved);
+
+        cartRepository.save(cart);
 
         return new AuthResponse(
             userMapper.toResponse(user), 
