@@ -39,4 +39,14 @@ public class RefreshToken {
 
     @Column(name = "revoked_at")
     private Instant revokedAt;
+
+    
+    public boolean isActive() {
+        return revokedAt == null && 
+            expiresAt.isAfter(Instant.now());
+    }
+
+    public void revoke() {
+        this.revokedAt = Instant.now();
+    }
 }
