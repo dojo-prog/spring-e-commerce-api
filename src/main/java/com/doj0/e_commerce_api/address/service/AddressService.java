@@ -13,8 +13,8 @@ import com.doj0.e_commerce_api.address.mapper.AddressMapper;
 import com.doj0.e_commerce_api.address.repository.AddressRepository;
 import com.doj0.e_commerce_api.common.exception.custom.address.AddressLimitExceededException;
 import com.doj0.e_commerce_api.common.exception.custom.address.AddressNotFoundException;
-import com.doj0.e_commerce_api.security.model.CustomUserDetails;
 import com.doj0.e_commerce_api.user.entity.User;
+import com.doj0.e_commerce_api.user.service.UserService;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -24,13 +24,15 @@ import lombok.RequiredArgsConstructor;
 public class AddressService {
 
     private final AddressRepository addressRepository;
-    private final AddressMapper addressMapper; 
+    private final AddressMapper addressMapper;
+    
+    private final UserService userService;
 
 
     public List<Address> getUserAddresses(
         Authentication authentication
     ) {
-        return getCurrentUser(authentication)
+        return userService.getCurrentUser(authentication)
             .getAddresses();
     }
 
@@ -38,7 +40,7 @@ public class AddressService {
         Authentication authentication,
         UUID id
     ) {
-        User currUser = getCurrentUser(authentication);
+        User currUser = userService.getCurrentUser(authentication);
 
         return addressRepository
             .findByIdAndUserId(id, currUser.getId())
@@ -52,7 +54,7 @@ public class AddressService {
         Authentication authentication, 
         CreateAddressRequest req
     ) {
-        User currUser = getCurrentUser(authentication);
+        User currUser = userService.getCurrentUser(authentication);
 
         if (currUser.getAddresses().stream().count() >= 3) {
             throw new AddressLimitExceededException(
@@ -81,7 +83,7 @@ public class AddressService {
         UUID id,  
         UpdateAddressRequest req
     ) {
-        User currUser = getCurrentUser(authentication);
+        User currUser = userService.getCurrentUser(authentication);
 
         Address address = addressRepository
             .findByIdAndUserId(id, currUser.getId())
@@ -99,7 +101,7 @@ public class AddressService {
         Authentication authentication,
         UUID id
     ) {
-        User currUser = getCurrentUser(authentication);
+        User currUser = userService.getCurrentUser(authentication);
 
         Address address = addressRepository
             .findByIdAndUserId(id, currUser.getId())
@@ -115,7 +117,7 @@ public class AddressService {
         Authentication authentication,
         UUID id
     ) {
-        User currUser = getCurrentUser(authentication);
+        User currUser = userService.getCurrentUser(authentication);
 
         Address address = addressRepository
             .findByIdAndUserId(id, currUser.getId())
@@ -134,14 +136,5 @@ public class AddressService {
         address.setDefaultAddress(true);
 
         return address;
-    }
-
-    // Helper
-
-    private User getCurrentUser(Authentication authentication) {
-        CustomUserDetails currentUserDetails = 
-            (CustomUserDetails) authentication.getPrincipal();
-
-        return currentUserDetails.getUser();
     }
 }
