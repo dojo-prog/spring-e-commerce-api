@@ -3,7 +3,6 @@ package com.doj0.e_commerce_api.inventory.mapper;
 import org.springframework.stereotype.Component;
 
 import com.doj0.e_commerce_api.inventory.dto.request.CreateInventoryRequest;
-import com.doj0.e_commerce_api.inventory.dto.request.UpdateInventoryRequest;
 import com.doj0.e_commerce_api.inventory.dto.response.InventoryResponse;
 import com.doj0.e_commerce_api.inventory.entity.Inventory;
 import com.doj0.e_commerce_api.product.entity.Product;
@@ -32,14 +31,6 @@ public class InventoryMapper {
         }
 
         return inventory;
-    }
-
-    public void updateEntity(
-        UpdateInventoryRequest dto,
-        Inventory inventory
-    ) {
-        inventory.setQuantityOnHand(dto.getQuantityOnHand());
-        inventory.setReservedQuantity(dto.getReservedQuantity());
     }
 
     public InventoryResponse toResponse(
