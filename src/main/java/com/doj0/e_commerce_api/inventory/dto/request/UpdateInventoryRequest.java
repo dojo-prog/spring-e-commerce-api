@@ -1,7 +1,9 @@
 package com.doj0.e_commerce_api.inventory.dto.request;
 
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -11,11 +13,13 @@ import lombok.Setter;
 @NoArgsConstructor
 public class UpdateInventoryRequest {
 
-    @NotNull(message = "Quantity on hand is required")
-    @Min(value = 0, message = "Quantity on hand must not be negative")
-    private Integer quantityOnHand;
+    @NotNull(message = "Quantity is required")
+    @Min(value = 0, message = "Quantity must not be negative")
+    private Integer quantity;
 
-    @NotNull(message = "Reserved quantity is required")
-    @Min(value = 0, message = "Reserved quantity must not be negative")
-    private Integer reservedQuantity;
+    @Size(max = 255, message = "Reference ID must not exceed 255 characters")
+    private String referenceId;
+
+    @NotBlank(message = "Reason is required")
+    private String reason;
 }
