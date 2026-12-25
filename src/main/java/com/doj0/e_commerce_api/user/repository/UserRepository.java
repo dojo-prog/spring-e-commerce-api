@@ -25,5 +25,7 @@ public interface UserRepository
         @Param("id") UUID id
     );
 
+    Optional<User> findByEmail(String email);
+
     boolean existsByEmail(String email);
 }
