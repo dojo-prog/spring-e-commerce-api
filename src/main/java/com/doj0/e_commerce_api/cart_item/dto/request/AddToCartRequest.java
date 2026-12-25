@@ -10,7 +10,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class CreateCartItemRequest {
+public class AddToCartRequest {
 
     @NotNull(message = "Product ID is required")
     private UUID productId;
