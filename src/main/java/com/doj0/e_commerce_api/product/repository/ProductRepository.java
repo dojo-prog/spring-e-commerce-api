@@ -26,6 +26,16 @@ public interface ProductRepository
     Optional<Product> findByIdForUpdate(
         @Param("id") UUID id
     );
+
+    @Query("""
+        SELECT p
+        FROM Product p
+        WHERE p.id = :id
+            AND p.active = true
+    """)
+    Optional<Product> findByIdAndIsActive(
+        @Param("id") UUID id
+    );
     
     boolean existsBySku(String sku);
 
