@@ -15,6 +15,7 @@ import com.doj0.e_commerce_api.auth.dto.request.RefreshTokenRequest;
 import com.doj0.e_commerce_api.auth.dto.request.RegisterRequest;
 import com.doj0.e_commerce_api.auth.dto.response.AuthResponse;
 import com.doj0.e_commerce_api.auth.dto.response.TokenResponse;
+import com.doj0.e_commerce_api.common.exception.custom.user.EmailAlreadyExistsException;
 import com.doj0.e_commerce_api.security.model.CustomUserDetails;
 import com.doj0.e_commerce_api.security.service.JwtService;
 import com.doj0.e_commerce_api.user.entity.User;
@@ -44,7 +45,7 @@ public class AuthService {
             .toLowerCase(Locale.ROOT);
 
         if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException(
+            throw new EmailAlreadyExistsException(
                 "Email already used"
             );
         }

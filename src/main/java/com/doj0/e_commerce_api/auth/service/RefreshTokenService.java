@@ -11,6 +11,8 @@ import java.util.HexFormat;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.doj0.e_commerce_api.common.exception.custom.auth.ExpiredTokenException;
+import com.doj0.e_commerce_api.common.exception.custom.auth.InvalidTokenException;
 import com.doj0.e_commerce_api.refresh_token.entity.RefreshToken;
 import com.doj0.e_commerce_api.refresh_token.repository.RefreshTokenRepository;
 import com.doj0.e_commerce_api.user.entity.User;
@@ -56,11 +58,11 @@ public class RefreshTokenService {
         
         RefreshToken token = refreshTokenRepository.findByTokenHash(hash(rawToken))
             .orElseThrow(() -> 
-                new IllegalArgumentException("Invalid refresh token")
+                new InvalidTokenException("Invalid refresh token")
             );
 
         if (!token.isActive()) {
-            throw new IllegalArgumentException(
+            throw new ExpiredTokenException(
                 "Refresh token expired or revoked"
             );
         }
