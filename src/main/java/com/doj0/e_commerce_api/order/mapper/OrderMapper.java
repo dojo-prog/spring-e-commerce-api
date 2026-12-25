@@ -44,9 +44,6 @@ public class OrderMapper {
         Order order
     ) {
         order.setStatus(dto.getStatus());
-        order.setShippingAddressSnapshot(dto.getShippingAddressSnapshot());
-        order.setShippingFee(dto.getShippingFee());
-        order.setDiscountAmount(dto.getDiscountAmount());
     }
 
     public OrderResponse toResponse(
