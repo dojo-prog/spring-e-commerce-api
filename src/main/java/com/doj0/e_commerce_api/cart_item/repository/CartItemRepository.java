@@ -13,5 +13,7 @@ public interface CartItemRepository
     JpaSpecificationExecutor<CartItem> {
 
     Optional<CartItem> findByCartIdAndProductId(UUID cartId, UUID productId);
+
+    Optional<CartItem> findByIdAndCartId(UUID itemId, UUID cartId);
 }
     
