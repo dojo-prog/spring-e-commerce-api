@@ -26,6 +26,16 @@ public interface DiscountCouponRepository
     Optional<DiscountCoupon> findByIdForUpdate(
         @Param("id") UUID id
     );
+
+    @Query("""
+        SELECT dc
+        FROM DiscountCoupon dc
+        WHERE dc.id = :id
+            AND dc.active = true
+    """)
+    Optional<DiscountCoupon> findByIdAndIsActive(
+        @Param("id") UUID id
+    );
     
     boolean existByCode(String code);
 }
