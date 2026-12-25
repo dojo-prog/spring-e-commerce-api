@@ -27,6 +27,8 @@ public class ProductResponse {
 
     private boolean active;
 
+    private ProductInventory inventory;
+
     private Instant createdAt;
 
     private Instant updatedAt;

@@ -6,6 +6,7 @@ import com.doj0.e_commerce_api.category.entity.Category;
 import com.doj0.e_commerce_api.category.mapper.CategoryMapper;
 import com.doj0.e_commerce_api.product.dto.request.CreateProductRequest;
 import com.doj0.e_commerce_api.product.dto.request.UpdateProductRequest;
+import com.doj0.e_commerce_api.product.dto.response.ProductInventory;
 import com.doj0.e_commerce_api.product.dto.response.ProductReference;
 import com.doj0.e_commerce_api.product.dto.response.ProductResponse;
 import com.doj0.e_commerce_api.product.entity.Product;
@@ -65,6 +66,7 @@ public class ProductMapper {
         res.setPrice(product.getPrice());
         res.setCategory(categoryMapper.toReference(product.getCategory()));
         res.setActive(product.isActive());
+        res.setInventory(toProductInventory(product));
         res.setCreatedAt(product.getCreatedAt());
         res.setUpdatedAt(product.getUpdatedAt());
 
@@ -82,7 +84,23 @@ public class ProductMapper {
         ref.setSku(product.getSku());
         ref.setName(product.getName());
         ref.setPrice(product.getPrice());
+        ref.setInventory(toProductInventory(product));
 
         return ref;
+    }
+
+    // Helper
+
+    private ProductInventory toProductInventory(
+        Product product
+    ) {
+        if (product == null) return null;
+
+        ProductInventory prdInv = new ProductInventory();
+
+        prdInv.setQuantityOnHand(product.getInventory().getQuantityOnHand());
+        prdInv.setReservedQuantity(product.getInventory().getReservedQuantity());
+
+        return prdInv;
     }
 }

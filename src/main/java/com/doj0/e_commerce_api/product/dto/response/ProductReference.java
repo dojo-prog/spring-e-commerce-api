@@ -18,4 +18,6 @@ public class ProductReference {
     private String name;
 
     private BigDecimal price;
+
+    private ProductInventory inventory;
 }
