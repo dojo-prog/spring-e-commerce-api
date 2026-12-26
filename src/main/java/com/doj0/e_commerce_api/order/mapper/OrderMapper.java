@@ -3,7 +3,7 @@ package com.doj0.e_commerce_api.order.mapper;
 import org.springframework.stereotype.Component;
 
 import com.doj0.e_commerce_api.order.dto.request.CreateOrderRequest;
-import com.doj0.e_commerce_api.order.dto.request.UpdateOrderRequest;
+import com.doj0.e_commerce_api.order.dto.request.UpdateOrderStatusRequest;
 import com.doj0.e_commerce_api.order.dto.response.OrderReference;
 import com.doj0.e_commerce_api.order.dto.response.OrderResponse;
 import com.doj0.e_commerce_api.order.entity.Order;
@@ -40,7 +40,7 @@ public class OrderMapper {
     }
 
     public void updateEntity(
-        UpdateOrderRequest dto,
+        UpdateOrderStatusRequest dto,
         Order order
     ) {
         order.setStatus(dto.getStatus());
