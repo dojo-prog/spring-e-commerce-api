@@ -47,5 +47,5 @@ public interface DiscountCouponRepository
         @Param("code") String code
     );
     
-    boolean existByCode(String code);
+    boolean existsByCode(String code);
 }
