@@ -3,12 +3,14 @@ package com.doj0.e_commerce_api.security.service;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
 
 import com.doj0.e_commerce_api.security.model.CustomUserDetails;
 import com.doj0.e_commerce_api.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 
+@Service
 @RequiredArgsConstructor
 public class CustomUserDetailsService 
     implements UserDetailsService {
