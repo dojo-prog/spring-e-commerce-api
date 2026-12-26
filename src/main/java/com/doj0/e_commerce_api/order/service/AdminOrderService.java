@@ -1,5 +1,6 @@
 package com.doj0.e_commerce_api.order.service;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -10,13 +11,18 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import com.doj0.e_commerce_api.common.exception.custom.order.OrderNotFoundException;
+import com.doj0.e_commerce_api.inventory.dto.request.UpdateInventoryRequest;
+import com.doj0.e_commerce_api.inventory.service.AdminInventoryService;
 import com.doj0.e_commerce_api.order.dto.request.OrderSearchRequest;
-import com.doj0.e_commerce_api.order.dto.request.UpdateOrderRequest;
+import com.doj0.e_commerce_api.order.dto.request.UpdateOrderStatusRequest;
 import com.doj0.e_commerce_api.order.entity.Order;
+import com.doj0.e_commerce_api.order.enums.OrderStatus;
 import com.doj0.e_commerce_api.order.mapper.OrderMapper;
 import com.doj0.e_commerce_api.order.repository.OrderRepository;
 import com.doj0.e_commerce_api.order.specification.OrderSpecification;
 import com.doj0.e_commerce_api.order.validation.OrderValidator;
+import com.doj0.e_commerce_api.order_item.entity.OrderItem;
+import com.doj0.e_commerce_api.order_item.repository.OrderItemRepository;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +32,9 @@ import lombok.RequiredArgsConstructor;
 public class AdminOrderService {
 
     private final OrderRepository orderRepository;
+    private final OrderItemRepository orderItemRepository;
+
+    private final AdminInventoryService adminInventoryService;
 
     private final OrderMapper orderMapper;
     private final OrderValidator orderValidator;
@@ -102,22 +111,94 @@ public class AdminOrderService {
     }
 
     @Transactional
-    public Order updateOrder(
+    public Order updateOrderStatus(
         UUID id,
-        UpdateOrderRequest req
+        UpdateOrderStatusRequest req
     ) {
         Order order = orderRepository.findByIdForUpdate(id)
             .orElseThrow(() ->
                 new OrderNotFoundException("Order not found")
             );
 
+        OrderStatus currentStatus = order.getStatus();
+        OrderStatus newStatus = req.getStatus();
+
         orderValidator.validateStatusTransition(
-            order.getStatus(),
-            req.getStatus()
+            currentStatus,
+            newStatus
         );
+
+        if (currentStatus == newStatus) {
+            return order;
+        }
+
+        if (newStatus == OrderStatus.CANCELLED) {
+            moveReservedInventoryToStock(order, "Order cancelled");
+        } else if (newStatus == OrderStatus.DELIVERED) {
+            releaseReservedInventory(order, "Order delivered");
+        }
 
         orderMapper.updateEntity(req, order);
 
         return order;
-    }        
+    }
+
+
+    // Helpers
+
+    private void moveReservedInventoryToStock(
+        Order order,
+        String reason
+    ) {
+        List<OrderItem> orderItems =
+            orderItemRepository.findByOrderId(order.getId());
+
+        for (OrderItem orderItem : orderItems) {
+            if (orderItem.getProduct() == null ||
+                orderItem.getProduct().getInventory() == null
+            ) {
+                continue;
+            }
+
+            UpdateInventoryRequest inventoryReq =
+                new UpdateInventoryRequest();
+
+            inventoryReq.setQuantity(orderItem.getQuantity());
+            inventoryReq.setReferenceId(order.getOrderNumber());
+            inventoryReq.setReason(reason);
+
+            adminInventoryService.moveReservationToStock(
+                orderItem.getProduct().getInventory().getId(),
+                inventoryReq
+            );
+        }
+    }
+
+    private void releaseReservedInventory(
+        Order order,
+        String reason
+    ) {
+        List<OrderItem> orderItems =
+            orderItemRepository.findByOrderId(order.getId());
+
+        for (OrderItem orderItem : orderItems) {
+            if (orderItem.getProduct() == null ||
+                orderItem.getProduct().getInventory() == null
+            ) {
+                continue;
+            }
+
+            UpdateInventoryRequest inventoryReq =
+                new UpdateInventoryRequest();
+
+            inventoryReq.setQuantity(orderItem.getQuantity());
+            inventoryReq.setReferenceId(order.getOrderNumber());
+            inventoryReq.setReason(reason);
+
+            adminInventoryService.releaseReservation(
+                orderItem.getProduct().getInventory().getId(),
+                inventoryReq
+            );
+        }
+    }
 }
