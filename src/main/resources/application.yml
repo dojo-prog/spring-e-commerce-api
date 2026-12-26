@@ -36,6 +36,10 @@ payment:
     charge-outcome: SUCCESS
     refund-outcome: SUCCESS
 
+app:
+  seed:
+    enabled: true
+
 logging:
   level:
     root: INFO
