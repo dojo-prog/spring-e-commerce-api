@@ -1,0 +1,10 @@
+package com.doj0.e_commerce_api.common.exception.custom.payment;
+
+import com.doj0.e_commerce_api.common.exception.custom.BusinessRuleException;
+
+public class PaymentProviderException extends BusinessRuleException {
+
+    public PaymentProviderException(String message) {
+        super(message);
+    }
+}
