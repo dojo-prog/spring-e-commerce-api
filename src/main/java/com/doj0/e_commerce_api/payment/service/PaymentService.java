@@ -2,6 +2,11 @@ package com.doj0.e_commerce_api.payment.service;
 
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +19,7 @@ import com.doj0.e_commerce_api.order.enums.OrderStatus;
 import com.doj0.e_commerce_api.order.repository.OrderRepository;
 import com.doj0.e_commerce_api.order.validation.OrderValidator;
 import com.doj0.e_commerce_api.payment.dto.request.PayOrderRequest;
+import com.doj0.e_commerce_api.payment.dto.request.PaymentSearchRequest;
 import com.doj0.e_commerce_api.payment.entity.Payment;
 import com.doj0.e_commerce_api.payment.enums.PaymentMethod;
 import com.doj0.e_commerce_api.payment.enums.PaymentStatus;
@@ -23,6 +29,7 @@ import com.doj0.e_commerce_api.payment.provider.dto.request.PaymentProviderRefun
 import com.doj0.e_commerce_api.payment.provider.dto.result.PaymentProviderResult;
 import com.doj0.e_commerce_api.payment.provider.enums.PaymentProviderOutcome;
 import com.doj0.e_commerce_api.payment.repository.PaymentRepository;
+import com.doj0.e_commerce_api.payment.specification.PaymentSpecification;
 import com.doj0.e_commerce_api.payment.validation.PaymentValidator;
 
 import jakarta.transaction.Transactional;
@@ -42,6 +49,76 @@ public class PaymentService {
 
     private final PaymentProvider paymentProvider;
     private final PaymentTransactionService paymentTransactionService;
+
+    public Page<Payment> getPayments(
+        PaymentSearchRequest req
+    ) {
+        Specification<Payment> spec =
+            (root, query, cb) -> cb.conjunction();
+
+        if (req.getOrderId() != null) {
+            spec = spec.and(
+                PaymentSpecification.hasOrder(req.getOrderId())
+            );
+        }
+
+        if (req.getStatus() != null) {
+            spec = spec.and(
+                PaymentSpecification.hasStatus(req.getStatus())
+            );
+        }
+
+        if (req.getPaymentMethod() != null) {
+            spec = spec.and(
+                PaymentSpecification.hasPaymentMethod(
+                    req.getPaymentMethod()
+                )
+            );
+        }
+
+        if (req.getTransactionReference() != null) {
+            spec = spec.and(
+                PaymentSpecification.hasTransactionReference(
+                    req.getTransactionReference()
+                )
+            );
+        }
+
+        if (req.getMinAmount() != null) {
+            spec = spec.and(
+                PaymentSpecification.minAmount(req.getMinAmount())
+            );
+        }
+
+        if (req.getMaxAmount() != null) {
+            spec = spec.and(
+                PaymentSpecification.maxAmount(req.getMaxAmount())
+            );
+        }
+
+        if (req.getCreatedFrom() != null) {
+            spec = spec.and(
+                PaymentSpecification.createdFrom(req.getCreatedFrom())
+            );
+        }
+
+        if (req.getCreatedTo() != null) {
+            spec = spec.and(
+                PaymentSpecification.createdTo(req.getCreatedTo())
+            );
+        }
+
+        Pageable pageable = PageRequest.of(
+            req.getPage(),
+            req.getSize(),
+            Sort.by(
+                req.getDirection(),
+                req.getSortBy().getField()
+            )
+        );
+
+        return paymentRepository.findAll(spec, pageable);
+    }
 
     public Payment payOrder(
         Authentication authentication,
