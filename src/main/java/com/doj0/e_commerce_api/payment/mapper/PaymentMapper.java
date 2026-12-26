@@ -1,13 +1,16 @@
 package com.doj0.e_commerce_api.payment.mapper;
 
+import java.math.BigDecimal;
+
 import org.springframework.stereotype.Component;
 
 import com.doj0.e_commerce_api.order.entity.Order;
 import com.doj0.e_commerce_api.order.mapper.OrderMapper;
-import com.doj0.e_commerce_api.payment.dto.request.CreatePaymentRequest;
 import com.doj0.e_commerce_api.payment.dto.request.UpdatePaymentRequest;
 import com.doj0.e_commerce_api.payment.dto.response.PaymentResponse;
 import com.doj0.e_commerce_api.payment.entity.Payment;
+import com.doj0.e_commerce_api.payment.enums.PaymentMethod;
+import com.doj0.e_commerce_api.payment.enums.PaymentStatus;
 
 @Component
 public class PaymentMapper {
@@ -19,15 +22,16 @@ public class PaymentMapper {
     }
 
     public Payment toEntity(
-        CreatePaymentRequest dto,
-        Order order
+        Order order,
+        BigDecimal amount,
+        PaymentMethod paymentMethod
     ) {
         Payment payment = new Payment();
 
         payment.setOrder(order);
-        payment.setAmount(dto.getAmount());
-        payment.setPaymentMethod(dto.getPaymentMethod());
-        payment.setTransactionReference(dto.getTransactionReference());
+        payment.setAmount(amount);
+        payment.setStatus(PaymentStatus.PENDING);
+        payment.setPaymentMethod(paymentMethod);
 
         return payment;
     }
