@@ -1,5 +1,6 @@
 package com.doj0.e_commerce_api.order_item.repository;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,4 +12,5 @@ public interface OrderItemRepository
     extends JpaRepository<OrderItem, UUID>,
     JpaSpecificationExecutor<OrderItem> {
 
+    List<OrderItem> findByOrderId(UUID orderId);
 }
