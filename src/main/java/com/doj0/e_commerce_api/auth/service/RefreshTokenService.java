@@ -28,7 +28,7 @@ public class RefreshTokenService {
     private final SecureRandom secureRandom = new SecureRandom(); 
 
     @Value("${security.jwt.refresh-expiration}")
-    private final long refreshExpiration;
+    private long refreshExpiration;
 
     @Transactional
     public String create(User user) {
