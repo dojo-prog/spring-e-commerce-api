@@ -228,6 +228,42 @@ public class AdminInventoryService {
     }
 
     @Transactional
+    public Inventory moveReservationToStock(
+        UUID id,
+        UpdateInventoryRequest req
+    ) {
+        int quantity = req.getQuantity();
+        String reason = req.getReason();
+
+        validateMovementInput(quantity, reason);
+
+        Inventory inventory = getInventoryForUpdate(id);
+
+        if (quantity > inventory.getReservedQuantity()) {
+            throw new InvalidInventoryQuantityException(
+                "Cannot move more than the reserved quantity"
+            );
+        }
+
+        inventory.setReservedQuantity(
+            inventory.getReservedQuantity() - quantity
+        );
+        inventory.setQuantityOnHand(
+            inventory.getQuantityOnHand() + quantity
+        );
+
+        saveMovement(
+            inventory,
+            MovementType.RELEASE,
+            quantity,
+            req.getReferenceId(),
+            reason
+        );
+
+        return inventory;
+    }
+
+    @Transactional
     public Inventory adjust(
         UUID id,
         UpdateInventoryRequest req
