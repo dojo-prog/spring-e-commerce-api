@@ -94,7 +94,7 @@ public class AdminDiscountCouponService {
     ) {
         String code = req.getCode().trim();
 
-        if (discountCouponRepository.existByCode(code)) {
+        if (discountCouponRepository.existsByCode(code)) {
             throw new CouponCodeAlreadyExistsException(
                 "Coupon code already exists"
             );
@@ -132,7 +132,7 @@ public class AdminDiscountCouponService {
         String code = req.getCode().trim();
 
         if (!coupon.getCode().equals(code) &&
-            discountCouponRepository.existByCode(code)
+            discountCouponRepository.existsByCode(code)
         ) {
             throw new CouponCodeAlreadyExistsException(
                 "Coupon code already exists"
