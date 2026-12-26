@@ -124,6 +124,10 @@ public class PaymentService {
         PaymentTransactionService.RefundContext ctx =
             paymentTransactionService.prepareRefund(paymentId);
 
+        if (ctx.paymentMethod() == PaymentMethod.CASH_ON_DELIVERY) {
+            return paymentTransactionService.completeRefund(ctx);
+        }
+
         PaymentProviderRefundRequest providerReq =
             new PaymentProviderRefundRequest();
 

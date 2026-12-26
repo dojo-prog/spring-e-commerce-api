@@ -10,6 +10,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import com.doj0.e_commerce_api.common.exception.custom.order.InvalidOrderStatusException;
+import com.doj0.e_commerce_api.common.exception.custom.order.OrderCannotBeCancelledException;
 import com.doj0.e_commerce_api.common.exception.custom.order.OrderNotFoundException;
 import com.doj0.e_commerce_api.inventory.dto.request.UpdateInventoryRequest;
 import com.doj0.e_commerce_api.inventory.service.AdminInventoryService;
@@ -38,6 +40,8 @@ public class AdminOrderService {
 
     private final OrderMapper orderMapper;
     private final OrderValidator orderValidator;
+
+    private final OrderCancellationService orderCancellationService;
 
     public Page<Order> getOrders(
         OrderSearchRequest req
@@ -110,6 +114,10 @@ public class AdminOrderService {
             );
     }
 
+    public Order cancelOrder(UUID id) {
+        return orderCancellationService.cancelOrder(id);
+    }
+
     @Transactional
     public Order updateOrderStatus(
         UUID id,
@@ -123,6 +131,18 @@ public class AdminOrderService {
         OrderStatus currentStatus = order.getStatus();
         OrderStatus newStatus = req.getStatus();
 
+        if (newStatus == OrderStatus.CANCELLED) {
+            throw new OrderCannotBeCancelledException(
+                "Orders must be cancelled through the cancellation workflow"
+            );
+        }
+
+        if (newStatus == OrderStatus.CANCELLATION_PENDING) {
+            throw new InvalidOrderStatusException(
+                "Cancellation pending status cannot be set manually"
+            );
+        }
+
         orderValidator.validateStatusTransition(
             currentStatus,
             newStatus
@@ -132,9 +152,7 @@ public class AdminOrderService {
             return order;
         }
 
-        if (newStatus == OrderStatus.CANCELLED) {
-            moveReservedInventoryToStock(order, "Order cancelled");
-        } else if (newStatus == OrderStatus.DELIVERED) {
+        if (newStatus == OrderStatus.DELIVERED) {
             releaseReservedInventory(order, "Order delivered");
         }
 
@@ -145,34 +163,6 @@ public class AdminOrderService {
 
 
     // Helpers
-
-    private void moveReservedInventoryToStock(
-        Order order,
-        String reason
-    ) {
-        List<OrderItem> orderItems =
-            orderItemRepository.findByOrderId(order.getId());
-
-        for (OrderItem orderItem : orderItems) {
-            if (orderItem.getProduct() == null ||
-                orderItem.getProduct().getInventory() == null
-            ) {
-                continue;
-            }
-
-            UpdateInventoryRequest inventoryReq =
-                new UpdateInventoryRequest();
-
-            inventoryReq.setQuantity(orderItem.getQuantity());
-            inventoryReq.setReferenceId(order.getOrderNumber());
-            inventoryReq.setReason(reason);
-
-            adminInventoryService.moveReservationToStock(
-                orderItem.getProduct().getInventory().getId(),
-                inventoryReq
-            );
-        }
-    }
 
     private void releaseReservedInventory(
         Order order,

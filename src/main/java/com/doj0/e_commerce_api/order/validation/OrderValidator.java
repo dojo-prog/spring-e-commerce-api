@@ -44,22 +44,27 @@ public class OrderValidator {
             case PENDING_PAYMENT -> EnumSet.of(
                 OrderStatus.PAID,
                 OrderStatus.PAYMENT_FAILED,
-                OrderStatus.CANCELLED
+                OrderStatus.CANCELLED,
+                OrderStatus.CANCELLATION_PENDING
             );
             case PAYMENT_FAILED -> EnumSet.of(
                 OrderStatus.PAID,
-                OrderStatus.CANCELLED
+                OrderStatus.CANCELLED,
+                OrderStatus.CANCELLATION_PENDING
             );
             case PAID -> EnumSet.of(
                 OrderStatus.PROCESSING,
-                OrderStatus.CANCELLED
+                OrderStatus.CANCELLATION_PENDING
             );
             case PROCESSING -> EnumSet.of(
                 OrderStatus.SHIPPED,
-                OrderStatus.CANCELLED
+                OrderStatus.CANCELLATION_PENDING
             );
             case SHIPPED -> EnumSet.of(
                 OrderStatus.DELIVERED
+            );
+            case CANCELLATION_PENDING -> EnumSet.of(
+                OrderStatus.CANCELLED
             );
             case DELIVERED, CANCELLED -> EnumSet.noneOf(
                 OrderStatus.class

@@ -241,6 +241,7 @@ public class PaymentTransactionService {
             order.getId(),
             order.getOrderNumber(),
             payment.getAmount(),
+            payment.getPaymentMethod(),
             payment.getTransactionReference(),
             "refund-" + payment.getId()
         );
@@ -380,6 +381,7 @@ public class PaymentTransactionService {
         UUID orderId,
         String orderNumber,
         BigDecimal amount,
+        PaymentMethod paymentMethod,
         String providerReference,
         String idempotencyKey
     ) {}
