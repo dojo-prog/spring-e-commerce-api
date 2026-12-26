@@ -30,6 +30,12 @@ security:
     access-expiration: 900000
     refresh-expiration: 259200000
 
+payment:
+  provider: mock
+  mock:
+    charge-outcome: SUCCESS
+    refund-outcome: SUCCESS
+
 logging:
   level:
     root: INFO
