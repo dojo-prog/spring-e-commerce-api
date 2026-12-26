@@ -36,6 +36,16 @@ public interface DiscountCouponRepository
     Optional<DiscountCoupon> findByIdAndIsActive(
         @Param("id") UUID id
     );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+        SELECT dc
+        FROM DiscountCoupon dc
+        WHERE dc.code = :code
+    """)
+    Optional<DiscountCoupon> findByCodeForUpdate(
+        @Param("code") String code
+    );
     
     boolean existByCode(String code);
 }
