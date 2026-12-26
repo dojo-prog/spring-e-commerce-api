@@ -1,6 +1,6 @@
 package com.doj0.e_commerce_api.payment.provider.dto.result;
 
-import com.doj0.e_commerce_api.payment.provider.PaymentProviderOutcome;
+import com.doj0.e_commerce_api.payment.provider.enums.PaymentProviderOutcome;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
